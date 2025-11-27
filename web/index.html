@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remote File Client - Web Dashboard</title>
+    
+    <!-- Google Fonts - Distinctive typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =================================================================
+           CSS CUSTOM PROPERTIES & THEME
+           ================================================================= */
+        :root {
+            /* Dark industrial theme with neon accents */
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #1a1a25;
+            --bg-hover: #252535;
+            
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888a0;
+            --text-muted: #555570;
+            
+            --accent-js: #f7df1e;       /* JavaScript yellow */
+            --accent-png: #ff6b9d;       /* Pink for images */
+            --accent-primary: #6366f1;   /* Indigo */
+            --accent-success: #22c55e;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            
+            --border-color: #2a2a3a;
+            --border-glow: rgba(99, 102, 241, 0.3);
+            
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.1);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* =================================================================
+           BASE STYLES
+           ================================================================= */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* =================================================================
+           LAYOUT
+           ================================================================= */
+        #root {
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        /* =================================================================
+           HEADER
+           ================================================================= */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-png));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        
+        .logo-variant {
+            font-size: 0.75rem;
+            color: var(--accent-js);
+            font-family: var(--font-mono);
+            background: rgba(247, 223, 30, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.5rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        /* =================================================================
+           LOGIN SCREEN
+           ================================================================= */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-glow);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: var(--text-secondary);
+        }
+        
+        /* =================================================================
+           FORM ELEMENTS
+           ================================================================= */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--border-glow);
+        }
+        
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        /* =================================================================
+           BUTTONS
+           ================================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-display);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5558e8;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+        
+        .btn-danger {
+            background: var(--accent-danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-icon {
+            padding: 0.625rem;
+            min-width: 40px;
+        }
+        
+        .btn-full {
+            width: 100%;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* =================================================================
+           MAIN CONTENT AREA
+           ================================================================= */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* =================================================================
+           TOOLBAR
+           ================================================================= */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .toolbar-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--border-color);
+            margin: 0 0.5rem;
+        }
+        
+        .toolbar-label {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Select dropdown */
+        .select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 0.875rem;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+        }
+        
+        .select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+        
+        /* Toggle switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+        
+        .toggle.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+        
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .toggle.active::after {
+            transform: translateX(20px);
+        }
+        
+        .toggle-label {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+        
+        /* =================================================================
+           FILE TABLE
+           ================================================================= */
+        .file-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .file-table-container {
+            overflow-x: auto;
+        }
+        
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .file-table th {
+            text-align: left;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .file-table th:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+        
+        .file-table th.sorted {
+            color: var(--accent-primary);
+        }
+        
+        .sort-indicator {
+            margin-left: 0.25rem;
+            opacity: 0.5;
+        }
+        
+        .file-table td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.875rem;
+        }
+        
+        .file-row {
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .file-row:hover {
+            background: var(--bg-hover);
+        }
+        
+        .file-row.selected {
+            background: rgba(99, 102, 241, 0.1);
+        }
+        
+        /* File name cell */
+        .file-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+        
+        .file-icon.js {
+            background: rgba(247, 223, 30, 0.15);
+            color: var(--accent-js);
+            border: 1px solid rgba(247, 223, 30, 0.3);
+        }
+        
+        .file-icon.png {
+            background: rgba(255, 107, 157, 0.15);
+            color: var(--accent-png);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+        }
+        
+        .file-icon.other {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+        
+        .file-name {
+            font-weight: 500;
+        }
+        
+        .file-size {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+        
+        /* Extension badge */
+        .extension-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .extension-badge.js {
+            background: rgba(247, 223, 30, 0.15);
+            color: var(--accent-js);
+        }
+        
+        .extension-badge.png {
+            background: rgba(255, 107, 157, 0.15);
+            color: var(--accent-png);
+        }
+        
+        .extension-badge.other {
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+        }
+        
+        /* Date cells */
+        .date-cell {
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+        }
+        
+        /* User cell */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .user-cell-avatar {
+            width: 24px;
+            height: 24px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        /* Actions cell */
+        .actions-cell {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .action-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        
+        .action-btn.delete:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--accent-danger);
+        }
+        
+        /* Empty state */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .empty-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .empty-text {
+            color: var(--text-secondary);
+        }
+        
+        /* =================================================================
+           PREVIEW PANEL
+           ================================================================= */
+        .preview-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 90px;
+            max-height: calc(100vh - 120px);
+        }
+        
+        .preview-header {
+            padding: 1rem 1.25rem;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .preview-title {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+        
+        .preview-content {
+            flex: 1;
+            overflow: auto;
+            padding: 1.25rem;
+        }
+        
+        .preview-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 300px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .preview-placeholder-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* Code preview for .js files */
+        .code-preview {
+            background: #1e1e2e;
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        
+        .code-preview pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            color: #cdd6f4;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        /* Image preview for .png files */
+        .image-preview {
+            text-align: center;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .preview-info {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .preview-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            font-size: 0.8125rem;
+        }
+        
+        .preview-info-label {
+            color: var(--text-muted);
+        }
+        
+        .preview-info-value {
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+        }
+        
+        /* =================================================================
+           DRAG & DROP ZONE
+           ================================================================= */
+        .drop-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+        
+        .drop-zone.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .drop-zone-content {
+            text-align: center;
+            padding: 4rem;
+            border: 3px dashed var(--accent-primary);
+            border-radius: 20px;
+            background: var(--bg-card);
+        }
+        
+        .drop-zone-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: bounce 1s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .drop-zone-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .drop-zone-subtext {
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+        
+        /* =================================================================
+           UPLOAD MODAL
+           ================================================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 2rem;
+        }
+        
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-glow);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        /* File input */
+        .file-input-container {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .file-input-container:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+        
+        .file-input-container input {
+            display: none;
+        }
+        
+        .file-input-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+        
+        .file-input-text {
+            color: var(--text-secondary);
+        }
+        
+        .file-input-text strong {
+            color: var(--accent-primary);
+        }
+        
+        .selected-file {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .selected-file-icon {
+            font-size: 1.5rem;
+        }
+        
+        .selected-file-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .selected-file-size {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+        
+        /* =================================================================
+           TOAST NOTIFICATIONS
+           ================================================================= */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .toast {
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .toast.success {
+            border-left: 3px solid var(--accent-success);
+        }
+        
+        .toast.error {
+            border-left: 3px solid var(--accent-danger);
+        }
+        
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+        
+        .toast.success .toast-icon {
+            color: var(--accent-success);
+        }
+        
+        .toast.error .toast-icon {
+            color: var(--accent-danger);
+        }
+        
+        /* =================================================================
+           LOADING SPINNER
+           ================================================================= */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* =================================================================
+           RESPONSIVE
+           ================================================================= */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .toolbar-divider {
+                display: none;
+            }
+            
+            .file-table th:nth-child(n+3),
+            .file-table td:nth-child(n+3) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <!-- React & Babel for development -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+        // =================================================================
+        // CONFIGURATION
+        // =================================================================
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // Variant 5: Supported file types
+        const VARIANT_5_EXTENSIONS = new Set(['.js', '.png']);
+        
+        // =================================================================
+        // API SERVICE
+        // =================================================================
+        class ApiService {
+            constructor() {
+                this.token = localStorage.getItem('token');
+            }
+            
+            setToken(token) {
+                this.token = token;
+                localStorage.setItem('token', token);
+            }
+            
+            clearToken() {
+                this.token = null;
+                localStorage.removeItem('token');
+            }
+            
+            async request(endpoint, options = {}) {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                };
+                
+                if (this.token) {
+                    headers['Authorization'] = `Bearer ${this.token}`;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                return response.json();
+            }
+            
+            async login(username, password) {
+                const data = await this.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+                this.setToken(data.access_token);
+                return data;
+            }
+            
+            async listFiles(filterVariant5, sortBy, sortOrder) {
+                const params = new URLSearchParams({
+                    filter_variant5: filterVariant5,
+                    sort_by: sortBy,
+                    sort_order: sortOrder
+                });
+                return this.request(`/files?${params}`);
+            }
+            
+            async uploadFile(file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const response = await fetch(`${API_BASE_URL}/files/upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${this.token}`
+                    },
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                return response.json();
+            }
+            
+            async downloadFile(filename) {
+                const response = await fetch(`${API_BASE_URL}/files/download/${filename}`, {
+                    headers: {
+                        'Authorization': `Bearer ${this.token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+            
+            async deleteFile(filename) {
+                return this.request(`/files/${filename}`, { method: 'DELETE' });
+            }
+            
+            async previewFile(filename) {
+                return this.request(`/files/preview/${filename}`);
+            }
+        }
+        
+        const api = new ApiService();
+        
+        // =================================================================
+        // UTILITY FUNCTIONS
+        // =================================================================
+        function formatFileSize(bytes) {
+            if (bytes >= 1024 * 1024) {
+                return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+            } else if (bytes >= 1024) {
+                return `${(bytes / 1024).toFixed(1)} KB`;
+            }
+            return `${bytes} B`;
+        }
+        
+        function formatDate(isoString) {
+            if (!isoString) return '-';
+            const date = new Date(isoString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function getExtensionClass(ext) {
+            const lower = ext.toLowerCase();
+            if (lower === '.js') return 'js';
+            if (lower === '.png') return 'png';
+            return 'other';
+        }
+        
+        // =================================================================
+        // TOAST COMPONENT
+        // =================================================================
+        function Toast({ message, type, onClose }) {
+            React.useEffect(() => {
+                const timer = setTimeout(onClose, 3000);
+                return () => clearTimeout(timer);
+            }, [onClose]);
+            
+            return (
+                <div className={`toast ${type}`}>
+                    <span className="toast-icon">
+                        {type === 'success' ? '✓' : '✕'}
+                    </span>
+                    <span>{message}</span>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // LOGIN COMPONENT
+        // =================================================================
+        function LoginScreen({ onLogin }) {
+            const [username, setUsername] = React.useState('');
+            const [password, setPassword] = React.useState('');
+            const [loading, setLoading] = React.useState(false);
+            const [error, setError] = React.useState('');
+            
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                
+                try {
+                    await api.login(username, password);
+                    onLogin(username);
+                } catch (err) {
+                    setError('Invalid credentials');
+                } finally {
+                    setLoading(false);
+                }
+            };
+            
+            return (
+                <div className="login-container">
+                    <div className="login-card">
+                        <div className="login-header">
+                            <h1>🗂️ Remote File Client</h1>
+                            <p>Sign in to access your files</p>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label className="form-label">Username</label>
+                                <input
+                                    type="text"
+                                    className="form-input"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    placeholder="Enter username"
+                                    autoFocus
+                                />
+                            </div>
+                            
+                            <div className="form-group">
+                                <label className="form-label">Password</label>
+                                <input
+                                    type="password"
+                                    className="form-input"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    placeholder="Enter password"
+                                />
+                            </div>
+                            
+                            {error && (
+                                <div style={{ color: 'var(--accent-danger)', marginBottom: '1rem' }}>
+                                    {error}
+                                </div>
+                            )}
+                            
+                            <button
+                                type="submit"
+                                className="btn btn-primary btn-full"
+                                disabled={loading}
+                            >
+                                {loading ? <span className="spinner"></span> : 'Sign In'}
+                            </button>
+                        </form>
+                        
+                        <div style={{ marginTop: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>
+                            Test: admin / admin123
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // UPLOAD MODAL COMPONENT
+        // =================================================================
+        function UploadModal({ onClose, onUpload }) {
+            const [selectedFile, setSelectedFile] = React.useState(null);
+            const [uploading, setUploading] = React.useState(false);
+            const fileInputRef = React.useRef(null);
+            
+            const handleFileSelect = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    setSelectedFile(file);
+                }
+            };
+            
+            const handleUpload = async () => {
+                if (!selectedFile) return;
+                
+                setUploading(true);
+                try {
+                    await api.uploadFile(selectedFile);
+                    onUpload();
+                    onClose();
+                } catch (err) {
+                    console.error('Upload failed:', err);
+                } finally {
+                    setUploading(false);
+                }
+            };
+            
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2 className="modal-title">Upload File</h2>
+                            <button className="modal-close" onClick={onClose}>×</button>
+                        </div>
+                        
+                        <div className="modal-body">
+                            <div 
+                                className="file-input-container"
+                                onClick={() => fileInputRef.current?.click()}
+                            >
+                                <input
+                                    ref={fileInputRef}
+                                    type="file"
+                                    onChange={handleFileSelect}
+                                />
+                                <div className="file-input-icon">📁</div>
+                                <div className="file-input-text">
+                                    <strong>Click to browse</strong> or drag and drop
+                                </div>
+                            </div>
+                            
+                            {selectedFile && (
+                                <div className="selected-file">
+                                    <span className="selected-file-icon">
+                                        {selectedFile.name.endsWith('.js') ? '📜' : 
+                                         selectedFile.name.endsWith('.png') ? '🖼️' : '📄'}
+                                    </span>
+                                    <span className="selected-file-name">{selectedFile.name}</span>
+                                    <span className="selected-file-size">
+                                        {formatFileSize(selectedFile.size)}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
+                        
+                        <div className="modal-footer">
+                            <button className="btn btn-secondary" onClick={onClose}>
+                                Cancel
+                            </button>
+                            <button 
+                                className="btn btn-primary"
+                                onClick={handleUpload}
+                                disabled={!selectedFile || uploading}
+                            >
+                                {uploading ? <span className="spinner"></span> : 'Upload'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // PREVIEW PANEL COMPONENT (VARIANT 5)
+        // =================================================================
+        function PreviewPanel({ file, previewData }) {
+            if (!file) {
+                return (
+                    <div className="preview-panel">
+                        <div className="preview-header">
+                            <span className="preview-title">Preview</span>
+                        </div>
+                        <div className="preview-content">
+                            <div className="preview-placeholder">
+                                <div className="preview-placeholder-icon">👁️</div>
+                                <div>Select a .js or .png file</div>
+                                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                                    Variant 5: Preview available for JavaScript and PNG files
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+            
+            const isVariant5 = VARIANT_5_EXTENSIONS.has(file.extension.toLowerCase());
+            
+            return (
+                <div className="preview-panel">
+                    <div className="preview-header">
+                        <span className="preview-title">Preview</span>
+                        <span className={`extension-badge ${getExtensionClass(file.extension)}`}>
+                            {file.extension}
+                        </span>
+                    </div>
+                    <div className="preview-content">
+                        {/* VARIANT 5: .js file shows source code */}
+                        {previewData?.type === 'text' && (
+                            <div className="code-preview">
+                                <pre>{previewData.content}</pre>
+                            </div>
+                        )}
+                        
+                        {/* VARIANT 5: .png file shows image */}
+                        {previewData?.type === 'image' && (
+                            <div className="image-preview">
+                                <img src={previewData.content} alt={file.name} />
+                            </div>
+                        )}
+                        
+                        {/* Non-Variant 5 files */}
+                        {!isVariant5 && (
+                            <div className="preview-placeholder">
+                                <div className="preview-placeholder-icon">📄</div>
+                                <div>Preview not available</div>
+                                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                                    Only .js and .png files support preview
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* File info */}
+                        <div className="preview-info">
+                            <div className="preview-info-row">
+                                <span className="preview-info-label">Name</span>
+                                <span className="preview-info-value">{file.name}</span>
+                            </div>
+                            <div className="preview-info-row">
+                                <span className="preview-info-label">Size</span>
+                                <span className="preview-info-value">{formatFileSize(file.size)}</span>
+                            </div>
+                            <div className="preview-info-row">
+                                <span className="preview-info-label">Uploader</span>
+                                <span className="preview-info-value">{file.uploader}</span>
+                            </div>
+                            <div className="preview-info-row">
+                                <span className="preview-info-label">Editor</span>
+                                <span className="preview-info-value">{file.editor}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // FILE TABLE COMPONENT
+        // =================================================================
+        function FileTable({ 
+            files, 
+            selectedFile, 
+            onSelectFile, 
+            onDownload, 
+            onDelete,
+            sortBy,
+            sortOrder,
+            onSort 
+        }) {
+            const handleHeaderClick = (field) => {
+                onSort(field);
+            };
+            
+            const getSortIndicator = (field) => {
+                if (sortBy !== field) return '';
+                return sortOrder === 'asc' ? '↑' : '↓';
+            };
+            
+            if (files.length === 0) {
+                return (
+                    <div className="file-panel">
+                        <div className="empty-state">
+                            <div className="empty-icon">📭</div>
+                            <h3 className="empty-title">No files found</h3>
+                            <p className="empty-text">Upload some files to get started</p>
+                        </div>
+                    </div>
+                );
+            }
+            
+            return (
+                <div className="file-panel">
+                    <div className="file-table-container">
+                        <table className="file-table">
+                            <thead>
+                                <tr>
+                                    {/* VARIANT 5: Sortable columns */}
+                                    <th 
+                                        className={sortBy === 'name' ? 'sorted' : ''}
+                                        onClick={() => handleHeaderClick('name')}
+                                    >
+                                        Name <span className="sort-indicator">{getSortIndicator('name')}</span>
+                                    </th>
+                                    <th 
+                                        className={sortBy === 'extension' ? 'sorted' : ''}
+                                        onClick={() => handleHeaderClick('extension')}
+                                    >
+                                        Type <span className="sort-indicator">{getSortIndicator('extension')}</span>
+                                    </th>
+                                    <th 
+                                        className={sortBy === 'created_date' ? 'sorted' : ''}
+                                        onClick={() => handleHeaderClick('created_date')}
+                                    >
+                                        Created <span className="sort-indicator">{getSortIndicator('created_date')}</span>
+                                    </th>
+                                    <th 
+                                        className={sortBy === 'modified_date' ? 'sorted' : ''}
+                                        onClick={() => handleHeaderClick('modified_date')}
+                                    >
+                                        Modified <span className="sort-indicator">{getSortIndicator('modified_date')}</span>
+                                    </th>
+                                    <th>Uploader</th>
+                                    <th>Editor</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {files.map((file) => (
+                                    <tr 
+                                        key={file.name}
+                                        className={`file-row ${selectedFile?.name === file.name ? 'selected' : ''}`}
+                                        onClick={() => onSelectFile(file)}
+                                    >
+                                        <td>
+                                            <div className="file-name-cell">
+                                                <div className={`file-icon ${getExtensionClass(file.extension)}`}>
+                                                    {file.extension === '.js' ? 'JS' : 
+                                                     file.extension === '.png' ? 'IMG' : '?'}
+                                                </div>
+                                                <div>
+                                                    <div className="file-name">{file.name}</div>
+                                                    <div className="file-size">{formatFileSize(file.size)}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span className={`extension-badge ${getExtensionClass(file.extension)}`}>
+                                                {file.extension}
+                                            </span>
+                                        </td>
+                                        <td className="date-cell">{formatDate(file.created_date)}</td>
+                                        <td className="date-cell">{formatDate(file.modified_date)}</td>
+                                        <td>
+                                            <div className="user-cell">
+                                                <div className="user-cell-avatar">
+                                                    {file.uploader?.charAt(0).toUpperCase()}
+                                                </div>
+                                                {file.uploader}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="user-cell">
+                                                <div className="user-cell-avatar">
+                                                    {file.editor?.charAt(0).toUpperCase()}
+                                                </div>
+                                                {file.editor}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="actions-cell">
+                                                <button 
+                                                    className="action-btn"
+                                                    onClick={(e) => { e.stopPropagation(); onDownload(file.name); }}
+                                                    title="Download"
+                                                >
+                                                    ⬇
+                                                </button>
+                                                <button 
+                                                    className="action-btn delete"
+                                                    onClick={(e) => { e.stopPropagation(); onDelete(file.name); }}
+                                                    title="Delete"
+                                                >
+                                                    🗑
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // MAIN DASHBOARD COMPONENT
+        // =================================================================
+        function Dashboard({ username, onLogout }) {
+            const [files, setFiles] = React.useState([]);
+            const [loading, setLoading] = React.useState(true);
+            const [selectedFile, setSelectedFile] = React.useState(null);
+            const [previewData, setPreviewData] = React.useState(null);
+            const [showUploadModal, setShowUploadModal] = React.useState(false);
+            const [isDragging, setIsDragging] = React.useState(false);
+            const [toasts, setToasts] = React.useState([]);
+            
+            // VARIANT 5: Filter and sort state
+            const [filterVariant5, setFilterVariant5] = React.useState(false);
+            const [sortBy, setSortBy] = React.useState('name');
+            const [sortOrder, setSortOrder] = React.useState('asc');
+            
+            // Add toast notification
+            const addToast = (message, type = 'success') => {
+                const id = Date.now();
+                setToasts(prev => [...prev, { id, message, type }]);
+            };
+            
+            const removeToast = (id) => {
+                setToasts(prev => prev.filter(t => t.id !== id));
+            };
+            
+            // Load files
+            const loadFiles = React.useCallback(async () => {
+                try {
+                    const data = await api.listFiles(filterVariant5, sortBy, sortOrder);
+                    setFiles(data.files);
+                } catch (err) {
+                    addToast('Failed to load files', 'error');
+                } finally {
+                    setLoading(false);
+                }
+            }, [filterVariant5, sortBy, sortOrder]);
+            
+            React.useEffect(() => {
+                loadFiles();
+            }, [loadFiles]);
+            
+            // Handle file selection and preview (VARIANT 5)
+            const handleSelectFile = async (file) => {
+                setSelectedFile(file);
+                
+                // Only fetch preview for Variant 5 types (.js and .png)
+                if (VARIANT_5_EXTENSIONS.has(file.extension.toLowerCase())) {
+                    try {
+                        const preview = await api.previewFile(file.name);
+                        setPreviewData(preview);
+                    } catch (err) {
+                        setPreviewData(null);
+                    }
+                } else {
+                    setPreviewData(null);
+                }
+            };
+            
+            // Handle sort (VARIANT 5: Sort by extension)
+            const handleSort = (field) => {
+                if (sortBy === field) {
+                    setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                } else {
+                    setSortBy(field);
+                    setSortOrder('asc');
+                }
+            };
+            
+            // Handle download
+            const handleDownload = async (filename) => {
+                try {
+                    await api.downloadFile(filename);
+                    addToast(`Downloaded ${filename}`);
+                } catch (err) {
+                    addToast('Download failed', 'error');
+                }
+            };
+            
+            // Handle delete
+            const handleDelete = async (filename) => {
+                if (!confirm(`Delete ${filename}?`)) return;
+                
+                try {
+                    await api.deleteFile(filename);
+                    addToast(`Deleted ${filename}`);
+                    if (selectedFile?.name === filename) {
+                        setSelectedFile(null);
+                        setPreviewData(null);
+                    }
+                    loadFiles();
+                } catch (err) {
+                    addToast('Delete failed', 'error');
+                }
+            };
+            
+            // Handle upload success
+            const handleUploadSuccess = () => {
+                addToast('File uploaded successfully');
+                loadFiles();
+            };
+            
+            // BONUS 1: Drag and drop handlers
+            const handleDragEnter = (e) => {
+                e.preventDefault();
+                setIsDragging(true);
+            };
+            
+            const handleDragLeave = (e) => {
+                e.preventDefault();
+                if (e.target === e.currentTarget) {
+                    setIsDragging(false);
+                }
+            };
+            
+            const handleDragOver = (e) => {
+                e.preventDefault();
+            };
+            
+            const handleDrop = async (e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                
+                const droppedFiles = Array.from(e.dataTransfer.files);
+                
+                for (const file of droppedFiles) {
+                    try {
+                        await api.uploadFile(file);
+                        addToast(`Uploaded ${file.name}`);
+                    } catch (err) {
+                        addToast(`Failed to upload ${file.name}`, 'error');
+                    }
+                }
+                
+                loadFiles();
+            };
+            
+            // Handle logout
+            const handleLogout = () => {
+                api.clearToken();
+                onLogout();
+            };
+            
+            return (
+                <div 
+                    className="app-container"
+                    onDragEnter={handleDragEnter}
+                    onDragLeave={handleDragLeave}
+                    onDragOver={handleDragOver}
+                    onDrop={handleDrop}
+                >
+                    {/* Header */}
+                    <header className="header">
+                        <div className="logo">
+                            <div className="logo-icon">📁</div>
+                            <span className="logo-text">Remote File Client</span>
+                            <span className="logo-variant">Variant 5</span>
+                        </div>
+                        
+                        <div className="user-info">
+                            <div className="user-badge">
+                                <div className="user-avatar">
+                                    {username.charAt(0).toUpperCase()}
+                                </div>
+                                <span>{username}</span>
+                            </div>
+                            <button className="btn btn-secondary" onClick={handleLogout}>
+                                Sign Out
+                            </button>
+                        </div>
+                    </header>
+                    
+                    {/* Toolbar */}
+                    <div style={{ padding: '0 2rem' }}>
+                        <div className="toolbar">
+                            {/* Actions */}
+                            <div className="toolbar-group">
+                                <button 
+                                    className="btn btn-primary"
+                                    onClick={() => setShowUploadModal(true)}
+                                >
+                                    📤 Upload
+                                </button>
+                                <button 
+                                    className="btn btn-secondary"
+                                    onClick={loadFiles}
+                                >
+                                    🔄 Refresh
+                                </button>
+                            </div>
+                            
+                            <div className="toolbar-divider"></div>
+                            
+                            {/* VARIANT 5: Filter toggle */}
+                            <div className="toolbar-group">
+                                <span className="toolbar-label">Filter:</span>
+                                <div className="toggle-container">
+                                    <div 
+                                        className={`toggle ${filterVariant5 ? 'active' : ''}`}
+                                        onClick={() => setFilterVariant5(!filterVariant5)}
+                                    ></div>
+                                    <span className="toggle-label">
+                                        {filterVariant5 ? 'Only .js & .png' : 'All files'}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div className="toolbar-divider"></div>
+                            
+                            {/* VARIANT 5: Sort controls */}
+                            <div className="toolbar-group">
+                                <span className="toolbar-label">Sort:</span>
+                                <select 
+                                    className="select"
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value)}
+                                >
+                                    <option value="name">Name</option>
+                                    <option value="extension">Extension</option>
+                                    <option value="created_date">Created</option>
+                                    <option value="modified_date">Modified</option>
+                                </select>
+                                <select 
+                                    className="select"
+                                    value={sortOrder}
+                                    onChange={(e) => setSortOrder(e.target.value)}
+                                >
+                                    <option value="asc">Ascending</option>
+                                    <option value="desc">Descending</option>
+                                </select>
+                            </div>
+                            
+                            <div style={{ flex: 1 }}></div>
+                            
+                            {/* File count */}
+                            <div className="toolbar-group">
+                                <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                                    {files.length} file{files.length !== 1 ? 's' : ''}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Main content */}
+                    <main className="main-content">
+                        {loading ? (
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4rem' }}>
+                                <span className="spinner" style={{ width: 40, height: 40 }}></span>
+                            </div>
+                        ) : (
+                            <>
+                                <FileTable
+                                    files={files}
+                                    selectedFile={selectedFile}
+                                    onSelectFile={handleSelectFile}
+                                    onDownload={handleDownload}
+                                    onDelete={handleDelete}
+                                    sortBy={sortBy}
+                                    sortOrder={sortOrder}
+                                    onSort={handleSort}
+                                />
+                                
+                                <PreviewPanel
+                                    file={selectedFile}
+                                    previewData={previewData}
+                                />
+                            </>
+                        )}
+                    </main>
+                    
+                    {/* BONUS 1: Drag & Drop overlay */}
+                    <div className={`drop-zone ${isDragging ? 'active' : ''}`}>
+                        <div className="drop-zone-content">
+                            <div className="drop-zone-icon">📥</div>
+                            <div className="drop-zone-text">Drop files to upload</div>
+                            <div className="drop-zone-subtext">Release to start uploading</div>
+                        </div>
+                    </div>
+                    
+                    {/* Upload modal */}
+                    {showUploadModal && (
+                        <UploadModal
+                            onClose={() => setShowUploadModal(false)}
+                            onUpload={handleUploadSuccess}
+                        />
+                    )}
+                    
+                    {/* Toast notifications */}
+                    <div className="toast-container">
+                        {toasts.map(toast => (
+                            <Toast
+                                key={toast.id}
+                                message={toast.message}
+                                type={toast.type}
+                                onClose={() => removeToast(toast.id)}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+        
+        // =================================================================
+        // APP COMPONENT
+        // =================================================================
+        function App() {
+            const [isLoggedIn, setIsLoggedIn] = React.useState(!!api.token);
+            const [username, setUsername] = React.useState('');
+            
+            const handleLogin = (user) => {
+                setUsername(user);
+                setIsLoggedIn(true);
+            };
+            
+            const handleLogout = () => {
+                setUsername('');
+                setIsLoggedIn(false);
+            };
+            
+            if (!isLoggedIn) {
+                return <LoginScreen onLogin={handleLogin} />;
+            }
+            
+            return <Dashboard username={username} onLogout={handleLogout} />;
+        }
+        
+        // =================================================================
+        // RENDER
+        // =================================================================
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
